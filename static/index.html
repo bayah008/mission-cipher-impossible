@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MISSION: CIPHER IMPOSSIBLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071426;--deep:#0b1e38;--cy:#00c8ff;--gold:#f5c451;--text:#f5f7fa;--mute:#8ea4c4;--ok:#54e6a5;--bad:#ff5468}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{color:var(--text);font:16px/1.55 Saira,"Segoe UI",sans-serif;background:linear-gradient(#00c8ff0a 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#00c8ff0a 1px,transparent 1px) 0 0/44px 100%,radial-gradient(90% 70% at 70% 0,#123a68,var(--navy) 65%,#030a14) fixed}
+#app{min-height:100%;padding:26px 4vw;display:flex;flex-direction:column}
+h1,h2,h3,button,.title,#clock,.big{font-family:"Chakra Petch",Bahnschrift,sans-serif}h2,h3{margin:0 0 10px;color:var(--gold)}
+.card{background:#0b1e38e6;border:1px solid #00c8ff55;padding:22px;box-shadow:0 20px 60px #0008,inset 0 0 40px #00c8ff0d;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}.gold-b{border-top:3px solid var(--gold)}
+button{font-size:16px;font-weight:700;letter-spacing:.04em;padding:12px 22px;margin:5px 8px 5px 0;cursor:pointer;color:var(--text);background:#0e2a4d;border:1px solid #00c8ff66;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.2s}
+button:hover{background:#12477a;box-shadow:0 0 20px #00c8ff88 inset}button.gold{background:linear-gradient(#ffe29a,var(--gold) 55%,#c8921f);color:#1b1200;border:0}button.gold:hover{filter:brightness(1.15)}button.on{border-color:var(--gold);color:var(--gold)}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,.node:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+input[type=text]{width:100%;max-width:420px;padding:12px;background:#030d1c;color:var(--cy);border:1px solid #00c8ff66;font:17px Consolas,monospace}
+code,.mono{font-family:Consolas,monospace;color:#9fe6ff;word-break:break-all}.ok{color:var(--ok)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.top{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #00c8ff44;padding-bottom:10px;margin-bottom:22px}.sp{flex:1}
+#clock{font-size:30px;color:var(--cy)}#clock.low{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:22px;flex:1}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.scroll{max-height:36vh;overflow:auto;border:1px solid #00c8ff33;padding:8px}table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:left;border-bottom:1px solid #00c8ff22}th{color:var(--gold)}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;max-width:760px}
+.title{font-size:clamp(40px,7.5vw,112px);line-height:.95;margin:0;text-shadow:0 0 34px #00c8ff66}.title span{display:block;color:var(--gold)}
+.menu{display:flex;flex-direction:column;max-width:340px;margin-top:26px}.menu button{text-align:left}
+#city{position:fixed;inset:auto 0 0;width:100%;height:48vh;pointer-events:none;opacity:.8}
+#spy{position:fixed;right:7vw;bottom:0;height:80vh;pointer-events:none;filter:drop-shadow(-5px 0 6px #00c8ff)}@media(max-width:800px){#spy{opacity:.25}}
+.scan{position:fixed;left:0;right:0;height:2px;background:var(--cy);box-shadow:0 0 24px 6px #00c8ff66;animation:scan 7s linear infinite;pointer-events:none;opacity:.35}@keyframes scan{from{top:0}to{top:100%}}
+.map{position:relative;flex:1;min-height:520px;border:1px solid #00c8ff44;background:#06182d99}.map>svg{position:absolute;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-30px);width:170px;text-align:center;background:none;border:0;clip-path:none;margin:0;padding:0}.node:hover{background:none;box-shadow:none}
+.node i{display:grid;place-items:center;width:60px;height:60px;margin:auto;border:2px solid var(--cy);border-radius:50%;background:var(--deep);font:700 18px Consolas;font-style:normal}
+.node.cur i{border-color:var(--gold);color:var(--gold);animation:ping 1.6s infinite}.node.done i{background:var(--gold);border-color:var(--gold);color:#1b1200}.node.lock{opacity:.45}
+@keyframes ping{0%{box-shadow:0 0 0 0 #f5c451aa}100%{box-shadow:0 0 0 22px transparent}}
+.center{margin:auto;text-align:center;width:min(760px,100%)}.big{font-size:80px;color:var(--gold);animation:pop .7s}@keyframes pop{from{transform:scale(.2);opacity:0}}
+.alarm{position:fixed;inset:0;background:radial-gradient(#5a0715ee,#160207f8);display:grid;place-content:center;text-align:center;z-index:9;padding:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:20;background:#030d1c;border:2px solid currentColor;padding:10px 26px;font:700 26px "Chakra Petch",sans-serif}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s), app=$("#app");
+let busy=false;
+const api=async(a,d={})=>{if(busy)return new Promise(()=>{});busy=true;try{const r=await fetch("/api/"+a,{method:"POST",body:JSON.stringify(d)}).then(x=>x.json());
+if(r.delta){const t=document.createElement("div");t.className="toast "+(r.delta>0?"ok":"bad");t.textContent=(r.delta>0?"+":"")+r.delta+" points";document.body.append(t);setTimeout(()=>t.remove(),2200)}
+if(r.total!==undefined)score(r.total);return r}finally{busy=false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let me={agent:"",level:"Easy",step:false}, M=null, timer=null, picked={}, cur=0;
+
+function work(h){const w=$("#work");w.innerHTML=h;if(h.includes("MISSION ACCOMPLISHED"))w.dataset.done=1}
+function score(v){const e=$("#score");if(e)e.textContent=v}
+function startClock(sec){clearInterval(timer);let end=Date.now()+sec*1000;
+  timer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000)),c=$("#clock");if(!c)return clearInterval(timer);
+  c.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");c.className=s<=15?"low":"";},250)}
+function shell(n,title,steps){M&&score(M.score);
+  app.innerHTML=`<div class="top"><span class="pill">Agent ${esc(me.agent)}</span><span class="pill">${me.level}</span>
+  <span class="pill">Score: <b id="score">${M?M.score:0}</b></span><span class="sp"></span><span id="clock">--:--</span></div>
+  <div class="two"><div class="card"><h2>Stage ${n}: ${title}</h2><ol>${steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+  <div class="card gold-b" id="work"></div></div>`}
+function bonus(e){return `<p class="${e.bonus>0?'ok':'bad'}">Stage time ${e.took}s: ${e.bonus>0?'+10 time bonus':'too slow, -10'}</p>`}
+const toMap=`<button class="gold" onclick="map()">Back to Mission Map</button>`;
+
+// ---------------- screens
+function welcome(){clearInterval(timer);app.innerHTML=`<img class="banner" src="welcome.jpg" alt="Cipher Quest"><div class="menu">
+ <button class="gold" onclick="profile()">New Mission</button><button onclick="board()">Leaderboard</button></div>`}
+function profile(){app.innerHTML=`<div class="card menu" style="max-width:480px"><div class="top"><img class="avatar" src="avatar.jpg" alt=""><h2>Agent Profile</h2></div>
+ <p>Agent name</p><input type="text" id="nm" maxlength="16" placeholder="Agent name" value="${esc(me.agent)}">
+ <p>Difficulty</p><div id="lv">${["Easy","Medium","Hard"].map(l=>`<button class="${l===me.level?'on':''}" onclick="me.level='${l}';profile.keep();">${l}</button>`).join("")}</div>
+ <p class="mute">Easy: small primes, 1 block. Medium: bigger primes, multi-block. Hard: CBC + IV, hidden tampering.</p>
+ <label><input type="checkbox" id="sv" ${me.step?"checked":""}> Step View (show the calculations)</label><br><br>
+ <button class="gold" onclick="startMission()">Start Mission</button><button onclick="welcome()">Back</button></div>`}
+profile.keep=()=>{me.agent=$("#nm").value;me.step=$("#sv").checked;profile()};
+async function startMission(){me.agent=($("#nm").value||"Agent X").trim();me.step=$("#sv").checked;await api("new",me);map()}
+async function map(){clearInterval(timer);M=await api("map");const st=n=>M.done.includes(n)?"done":n===M.cur?"cur":"lock";
+ app.innerHTML=`<div class="top"><span class="pill">Agent ${esc(M.agent)}</span><span class="pill">${M.level}</span><span class="pill">Score: <b>${M.score}</b></span></div>
+ <div class="card"><h2>Mission Map</h2><div class="map">${[1,2,3,4,5].map(n=>`<div class="node ${st(n)}"><div class="ic">${st(n)==="done"?"✅":st(n)==="cur"?"🔓":"🔒"}</div>
+ <b>Stage ${n}</b><div>${M.names[n]}</div><div class="mute">${st(n)==="done"?M.pts[n]+" pts, "+M.time[n]+"s":st(n)==="cur"?"Time limit "+M.limit+"s":"Locked"}</div></div>`).join("")}</div>
+ ${M.cur<=5?`<button class="gold" onclick="stage${M.cur}()">Start Stage ${M.cur}</button>`:""}<button onclick="welcome()">Main menu</button>
+ <p class="mute">Complete all stages to complete the mission.</p></div>`}
+async function board(){const r=await api("board");app.innerHTML=`<div class="card"><h2>Leaderboard</h2>${r.rows.length?`<table><tr><th>#</th><th>Agent</th><th>Level</th><th>Score</th><th>Time (s)</th></tr>
+ ${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join("")}</table>`:"<p>No missions completed yet. Finish a mission to enter the board.</p>"}
+ <button class="gold" onclick="welcome()">Back</button></div>`}
+function finish(f){clearInterval(timer);app.innerHTML=`<div class="card gold-b" style="text-align:center"><h1>MISSION COMPLETE!</h1><div class="big">${f.score} <span class="mute" style="font-size:22px">/ ${f.max}</span></div>
+ <h2>Rank: ${f.rank}</h2><p>Agent ${esc(f.agent)} | ${f.level} | Total time ${f.time}s</p>
+ <table style="max-width:520px;margin:auto"><tr><th>Stage</th><th>Time</th><th>Points</th></tr>${[1,2,3,4,5].map(n=>`<tr><td>${n}. ${f.names[n]}</td><td>${f.times[n]}s</td><td>${f.pts[n]}</td></tr>`).join("")}</table><br>
+ <button class="gold" onclick="board()">Leaderboard</button><button onclick="welcome()">Main menu</button></div>`}
+
+// ---------------- Stage 1: RSA
+async function stage1(){const r=await api("s1_start");picked={};shell(1,"RSA Key Generation",["Choose two prime numbers p and q","Calculate n = p × q and φ(n) = (p-1)(q-1)","Choose e where gcd(e, φ(n)) = 1","Find d (Extended Euclidean) and show the keys"]);M.score=r.score;score(M.score);startClock(r.limit);cand("p")}
+async function cand(slot){const c=await api("s1_cand",{slot});cur=c.cand;work(`<h3>${slot} = ${c.cand}</h3><p>It is prime if no prime up to √${c.cand} (about ${c.sqrt}) divides it.</p>
+ <p>Try dividing by: <code>${c.tests.join(", ")}</code></p><button class="gold" onclick="chk('Y')">Prime</button><button onclick="chk('N')">Not prime</button>`)}
+async function chk(a){const r=await api("s1_check",{ans:a});score(r.score);if(r.accepted)picked[r.slot]=cur;
+ work(`<p class="${r.correct?'ok':'bad'}">${r.correct?"Correct!":"Wrong, -5."}</p><p>${r.why}</p>`+(r.accepted?(r.slot==="p"?`<button class="gold" onclick="cand('q')">Next: choose q</button>`:`<button class="gold" onclick="nphi()">Continue</button>`):`<p>Generating a new number...</p><button class="gold" onclick="cand('${r.slot}')">New number</button>`))}
+function nphi(){work(`<h3>p = ${picked.p}, q = ${picked.q}</h3><p>n = p × q = ?</p><input type="text" id="n"><p>φ(n) = (p-1)(q-1) = ?</p><input type="text" id="phi"><br><br><button class="gold" onclick="doNphi()">Check</button>`)}
+async function doNphi(){const r=await api("s1_nphi",{n:$("#n").value,phi:$("#phi").value});score(r.score);
+ work(`<p class="${r.n_ok?'ok':'bad'}">n = ${r.p} × ${r.q} = ${r.n}</p><p class="${r.phi_ok?'ok':'bad'}">φ(n) = ${r.p-1} × ${r.q-1} = ${r.phi}</p>
+ <h3>Choose e</h3><p>gcd(e, ${r.phi}) must be 1. All values below are valid.</p>${r.elist.map(x=>`<button onclick="pickE(${x.e})">e = ${x.e} (gcd ${x.gcd})</button>`).join("")}`)}
+async function pickE(e){const r=await api("s1_e",{e});if(r.error)return alert(r.error);M=await api("map");score(M.score);const k=r.keys;
+ work(`<p>d is the number where (e × d) mod φ(n) = 1. Check: ${k.e} × ${k.d} = ${k.e*k.d}, remainder ${(k.e*k.d)%k.phi}.</p>
+ ${me.step?`<div class="scroll"><table><tr><th>step</th><th>q</th><th>r</th><th>s</th></tr>${k.rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]??"-"}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join("")}</table></div>`:""}
+ <h3>RSA key pair ready</h3><p>Public key (n, e) = <code>(${k.n}, ${k.e})</code></p><p>Private key (n, d) = <code>(${k.n}, ${k.d})</code></p>${bonus(r.end)}${toMap}`)}
+
+// ---------------- Stage 2: DES
+
+const QZ = [
+    [
+        "What is 1010 XOR 1100?",
+        ["0110", "1110", "1000", "0010"]
+    ],
+    [
+        "How many bits does an S-Box reduce, and how many bits does it produce?",
+        [
+            "8 bits to 4 bits",
+            "6 bits to 4 bits",
+            "4 bits to 6 bits",
+            "6 bits to 8 bits"
+        ]
+    ]
+];
+
+let quizDone = {};
+let hintDone = {};
+
+async function stage2() {
+    const r = await api("s2_start");
+
+    quizDone = {};
+    hintDone = {};
+
+    shell(2, "DES Encryption", [
+        "Generate the DES key and 16 subkeys",
+        "Encrypt your message",
+        "Answer the mini-challenges"
+    ]);
+
+    M.score = r.score;
+    score(M.score);
+    startClock(r.limit);
+
+    work(`
+        <p>DES key: <code>${r.key}</code> (mode ${r.mode})</p>
+
+        <button onclick="$('#sk').hidden=!$('#sk').hidden">
+            View 16 subkeys
+        </button>
+
+        <div id="sk" class="scroll" hidden>
+            ${r.subkeys.map((s,i) =>
+                `<div class="mono">Round ${i+1}: ${s}</div>`
+            ).join("")}
+        </div>
+
+        <p class="mute">${r.rule}</p>
+
+        <input type="text" id="msg"
+            placeholder="Enter your secret message">
+
+        <br><br>
+
+        <button class="gold" onclick="enc()">Encrypt</button>
+
+        <div id="res"></div>
+    `);
+}
+
+async function enc() {
+    const r = await api("s2_enc", {
+        msg: $("#msg").value
+    });
+
+    if (r.error) {
+        return $("#res").innerHTML =
+            `<p class="bad">${r.error}</p>`;
+    }
+
+    $("#res").innerHTML = `
+        <p>Ciphertext: <code>${r.cipher}</code></p>
+
+        ${r.iv ? `<p>IV: <code>${r.iv}</code></p>` : ""}
+
+        ${me.step ? `
+            <div class="scroll">
+                ${r.rounds.map(x => `
+                    <div class="mono">
+                        Round ${x.r}: L=${x.L} R=${x.R}
+                    </div>
+                `).join("")}
+            </div>
+        ` : ""}
+
+        <h3>Mini-challenges</h3>
+
+        <div id="qz"></div>
+        <div id="fin"></div>
+    `;
+
+    quizUI();
+}
+
+function quizUI() {
+    $("#qz").innerHTML = QZ.map((q, i) => `
+        <div class="card">
+
+            <p><b>Mini Challenge ${i + 1}</b></p>
+
+            <p><b>${q[0]}</b></p>
+
+            ${q[1].map((o, j) => `
+                <button
+                    ${quizDone[i + 1] ? "disabled" : ""}
+                    onclick="ans(${i + 1}, '${"ABCD"[j]}')">
+
+                    ${"ABCD"[j]}. ${o}
+
+                </button>
+            `).join("")}
+
+            <br><br>
+
+            <button
+                ${hintDone[i + 1] ? "disabled" : ""}
+                onclick="s2hint(${i + 1})">
+
+                Hint (-5)
+            </button>
+
+            <p id="hint${i + 1}" class="mute">${hintDone[i + 1] || ""}</p>
+
+            <div>${quizDone[i + 1] || ""}</div>
+
+        </div>
+    `).join("");
+
+    if (Object.keys(quizDone).length === 2) {
+        $("#fin").innerHTML = `
+            <br>
+            <button class="gold" onclick="fin2()">
+                Finish stage
+            </button>
+        `;
+    }
+}
+
+
+async function s2hint(q) {
+    if (hintDone[q]) return;
+
+    const r = await api("s2_hint", { q });
+
+    if (r.error) {
+        return alert(r.error);
+    }
+
+    hintDone[q] = "HINT: " + r.hint;
+
+    score(r.score);
+
+    const hintText = {
+        1: "Compare each pair of bits. Same bits produce 0, while different bits produce 1.",
+        2: "An S-Box takes 6 input bits and produces 4 output bits."
+    };
+
+    // Paparkan hint tanpa membina semula keseluruhan quiz
+    $(`#hint${q}`).textContent = "HINT: " + hintText[q];
+
+    // Disable butang hint untuk soalan tersebut sahaja
+    const hintButtons = document.querySelectorAll("#qz .card button");
+
+    // Setiap card mempunyai 4 jawapan, kemudian 1 butang hint
+    hintButtons[(q - 1) * 5 + 4].disabled = true;
+}
+
+
+
+async function ans(q, a) {
+    const r = await api("s2_quiz", {
+        q,
+        ans: a
+    });
+
+    if (r.error) return;
+
+    score(r.score);
+
+    const explanations = {
+        1: "1010 XOR 1100 = 0110",
+        2: "An S-Box takes 6 input bits and produces 4 output bits."
+    };
+
+    quizDone[q] = `
+        <span class="${r.correct ? 'ok' : 'bad'}">
+            ${r.correct ? "Correct! +10" : "Wrong, -5. Answer " + r.right}
+            : ${explanations[q]}
+        </span>
+    `;
+
+    quizUI();
+
+    if (Object.keys(quizDone).length === 2) {
+        $("#fin").innerHTML = `
+            <br>
+            <button class="gold" onclick="fin2()">
+                Finish stage
+            </button>
+        `;
+    }
+}
+
+
+async function fin2() {
+    const r = await api("s2_end");
+
+    if (r.error) return alert(r.error);
+
+    M = await api("map");
+
+    score(M.score);
+
+    work(`
+        <p>DES encryption completed.</p>
+        ${bonus(r.end)}
+        ${toMap}
+    `);
+}
+
+
+// ---------------- Stage 3: key exchange
+async function stage3(){const r=await api("s3_start");shell(3,"Secure Key Exchange",["Lock the DES key with the RSA public key, byte by byte","Unlock it with the private key d","Check that the key matches"]);M.score=r.score;score(M.score);startClock(r.limit);
+ work(`<p>DES key: <code>${r.key}</code></p><p>Bytes: <code>${r.dec.join(", ")}</code></p><p>Public key (n, e) = (${r.n}, ${r.e}). Each byte: c = m<sup>${r.e}</sup> mod ${r.n}</p>
+ ${me.step?`<p class="mute">First byte m = ${r.first}, square-and-multiply:</p><div class="scroll"><table><tr><th>bit</th><th>square</th><th>multiply</th><th>result</th></tr>${r.rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]??"-"}</td><td>${x[3]}</td></tr>`).join("")}</table></div>`:""}
+ <p>Encrypted DES key: <code>[${r.enc.join(", ")}]</code></p><p>Now you are HQ. Enter the private exponent d from Stage 1:</p><input type="text" id="d"><br><br><button class="gold" onclick="unlock()">Unlock</button><div id="res"></div>`)}
+async function unlock(){const r=await api("s3_unlock",{d:$("#d").value});score(r.score);
+ if(r.ok===false&&r.left)return $("#res").innerHTML=`<p class="bad">Wrong d (-5). ${r.left} attempt(s) left.</p>`;
+ M=await api("map");score(M.score);const s=r.summary;
+ work(`<p class="${r.ok?'ok':'bad'}">${r.ok?"Correct d! +30":"No attempts left. The correct d is "+r.d}</p><p>Recovered: <code>${r.recovered}</code><br>Original: <code>${r.original}</code></p><p class="${r.match?'ok':'bad'}">${r.match?"MATCH! The DES key travelled safely.":"No match"}</p>
+ <h3>RSA summary</h3><p class="mono">p=${s.p}, q=${s.q}, n=${s.n}, φ(n)=${s.phi}, e=${s.e}, d=${r.d}</p>${bonus(r.end)}${toMap}`)}
+
+// ---------------- Stage 4: MD5
+async function stage4(){const r=await api("s4_start");shell(4,"MD5 Hashing",["See the padding and the four MD5 rounds","Get the MD5 digest","Avalanche challenge: change one character"]);M.score=r.score;score(M.score);startClock(r.limit);const p=r.pad;
+ work(`<p>Message: <code>${esc(r.msg)}</code> (${p.original_bytes} bytes)</p><p>Padding: add bit 1, add zeros until 448 mod 512, add the 64-bit length. Padding bytes ${p.padding_bytes}, total ${p.total_bytes} bytes.</p>
+ <div class="scroll">${r.rounds.map((b,bi)=>b.map((v,i)=>`<div class="mono">${r.rounds.length>1?"Block "+(bi+1)+", ":""}Round ${i+1}: A=${v[0]} B=${v[1]} C=${v[2]} D=${v[3]}</div>`).join("")).join("")}</div>
+ <p>MD5 digest: <code>${r.digest}</code></p><h3>Avalanche challenge</h3><p>Change exactly ONE character (same length).</p><input type="text" id="mod"><br><br>
+ <button class="gold" onclick="aval()">Hash it</button><div id="res"></div>`)}
+async function h4(){const r=await api("s4_hint");score(r.score);$("#res").innerHTML=`<p class="mute">Example: ${esc(r.example)}</p>`}
+async function aval(){const r=await api("s4_aval",{mod:$("#mod").value});if(r.error)return $("#res").innerHTML=`<p class="bad">${r.error}</p>`;
+ M=await api("map");score(M.score);const k=r.packet;work(`<p>Modified: <code>${esc(r.mod)}</code></p><p>New digest: <code>${r.new}</code></p><p class="ok">Changed bits: ${r.bits} out of 128. A tiny change gives a totally different hash.</p>
+ <h3>Secure packet ready</h3><p>DES ciphertext: <code>${k.cipher}</code></p><p>RSA-encrypted DES key: <code>[${k.key.join(", ")}]</code></p><p>MD5 digest: <code>${k.digest}</code></p>${bonus(r.end)}${toMap}`)}
+
+
+// ================= paparan MISSION: CIPHER IMPOSSIBLE (override fungsi lama) =================
+const ICON=["","RSA","DES","KEY","MD5","OK?"];
+const HINT=["","A prime has no divisor other than 1 and itself. d satisfies (e × d) mod φ(n) = 1.","S-box: outer two bits pick the row, middle four pick the column (both counted from 0).","d is the private exponent you calculated in Stage 1.","Swap a single letter and keep the same length, for example a to b.","If one bit of the message changes, the two digests will not match."];
+const agentSVG=`<svg id="spy" viewBox="0 0 200 400"><path fill="#02070f" d="M62 62l14-4 3-30q22-14 43 0l3 30 15 4-18 8q2 30-14 43v10l42 20q16 10 18 50l10 110-22 4-13-90-4 70 8 113h-32l-12-110-14 110H57l9-115-4-70-15 90-22-4 12-112q3-38 20-47l39-20v-10Q80 98 80 70z"/><path fill="#f5f7fa" d="M90 126l11 12 11-12-6 40h-10z"/><path fill="#f5c451" d="M98 138h6l3 36-6 9-6-9z"/><path stroke="#00c8ff" stroke-width="3" d="M84 78h34"/></svg>`;
+function city(){let s="";for(let x=0;x<1600;x+=58){const h=80+(x*37%230);s+=`<rect x="${x}" y="${400-h}" width="52" height="${h}" fill="#04101f" stroke="#00c8ff33"/>`;for(let y=415-h;y<390;y+=22)if((x+y)%3)s+=`<rect x="${x+8+(y%3)*13}" y="${y}" width="6" height="8" fill="${y%5?'#00c8ff':'#f5c451'}" opacity=".6"/>`}return `<svg id="city" viewBox="0 0 1600 400" preserveAspectRatio="none">${s}</svg>`}
+const bar=t=>`<div class="top"><h2 style="margin:0">${t}</h2><span class="sp"></span><button onclick="welcome()">Main menu</button></div>`;
+const rankOf=s=>s>=150?"Master Spy":s>=110?"Senior Agent":s>=60?"Field Agent":"Rookie";
+function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen()}
+
+welcome=function(){clearInterval(timer);app.innerHTML=`${city()}${agentSVG}<div class="scan"></div><div class="hero"><h1 class="title">MISSION:<span>CIPHER IMPOSSIBLE</span></h1>
+<h3 style="color:var(--cy);letter-spacing:.3em;margin-top:14px">Operation Shadow Protocol</h3><div class="menu">
+<button class="gold" onclick="profile()">Start new mission</button><button onclick="me.live?map():profile()">Continue mission</button><button onclick="card()">Agent profile</button><button onclick="board()">Leaderboard</button><button onclick="settings()">Settings</button></div></div>`};
+startMission=async function(){me.agent=($("#nm").value||"Agent X").trim();me.step=$("#sv").checked;me.live=true;await api("new",me);map()};
+async function card(){const m=me.live?await api("map"):{score:0,done:[]};const n=m.done.length;
+app.innerHTML=bar("Agent profile")+`<div class="center card gold-b"><svg width="90" height="90" viewBox="40 15 120 120"><circle cx="100" cy="75" r="60" fill="#00c8ff33"/><path fill="#02070f" d="M62 62l14-4 3-30q22-14 43 0l3 30 15 4-18 8q2 30-14 43l30 22H62l30-22Q80 98 80 70z"/></svg>
+<h2>${esc(me.agent||"Unregistered agent")}</h2><p>${rankOf(m.score)}<br>Mission points: <b>${m.score}</b><br>Completed missions: <b>${n} / 5</b></p><progress max="5" value="${n}" style="width:100%"></progress>
+<p>${["Key Maker","Cipher Writer","Secret Courier","Hash Hunter","Truth Seeker"].map((b,i)=>`<button disabled class="${m.done.includes(i+1)?'on':''}">${b}</button>`).join("")}</p></div>`}
+function settings(){app.innerHTML=bar("Settings")+`<div class="center card"><button class="gold" onclick="full()">Toggle full screen</button><button onclick="me.step=!me.step;settings()">Step view: ${me.step?"on":"off"}</button><p class="mute">Step view shows the working for each algorithm.</p></div>`}
+map=async function(){clearInterval(timer);M=await api("map");const P=[[12,62],[30,28],[50,64],[70,30],[87,60]];
+app.innerHTML=`<div class="top"><h2 style="margin:0">Mission map</h2><span>Agent ${esc(M.agent)}</span><span>${M.level}</span><span>Score <b>${M.score}</b></span><span class="sp"></span><button onclick="welcome()">Main menu</button></div>
+<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#00c8ff14" stroke="#00c8ff55" vector-effect="non-scaling-stroke" d="M5 22L20 12 33 18 27 34 20 44 14 36ZM25 52L34 56 31 80 27 90 23 66ZM44 20L56 14 60 28 48 34ZM46 40L60 40 62 56 54 78 47 56ZM62 16L90 14 95 34 82 44 76 58 68 40 60 30ZM80 68L92 66 93 80 82 82Z"/><polyline points="${P.join(' ')}" fill="none" stroke="#f5c451" stroke-width="2" stroke-dasharray="3 8" vector-effect="non-scaling-stroke"/></svg>
+${P.map(([x,y],i)=>{const n=i+1,d=M.done.includes(n),c=n===M.cur;return `<button class="node ${d?'done':c?'cur':'lock'}" style="left:${x}%;top:${y}%" ${c?`onclick="brief(${n})"`:'disabled'}><i>${ICON[n]}</i><h3>Mission 0${n}</h3>${M.names[n]}<br><span style="color:var(--gold)">${d?"★".repeat(M.stars[n])+" "+M.pts[n]+" pts":c?"Tap to open":"Locked"}</span></button>`}).join("")}</div>${M.cur>5?'<p class="ok">All five missions complete.</p>':""}`};
+const OBJ=["","Forge the receiver's public and private keys.","Scramble your secret message with DES.","Deliver the DES key without exposing it.","Seal the message with an MD5 fingerprint.","Open the packet and decide if the enemy altered it."];
+function brief(n){app.innerHTML=bar("Classified briefing")+`<div class="center card gold-b"><h3>Mission 0${n}</h3><h1>${M.names[n]}</h1><p>${OBJ[n]}</p><p class="mute">Time limit ${M.limit} seconds. Finish in time for +10 points.</p><button class="gold" onclick="stage${n}()">Accept mission</button><button onclick="map()">Return to map</button></div>`}
+const oldShell=shell;shell=function(n,t,s){oldShell(n,t,s);$(".two>.card").insertAdjacentHTML("beforeend",`<button onclick="hint(${n})">Hint (-5)</button><p id="ht" class="mute"></p><p>Progress ${n} / 5</p><progress max="5" value="${n-1}"></progress>`)};
+async function hint(n){if($("#ht").textContent)return;const r=await api("hint");$("#ht").textContent=r.error||HINT[n]+(r.example?" Example: "+r.example:"")}
+startClock=function(sec){clearInterval(timer);const n=+$("h2").textContent.match(/\d/)[0],end=Date.now()+sec*1000;timer=setInterval(()=>{const c=$("#clock");if(!c||!$(".two"))return clearInterval(timer);if($("#work").dataset.done)return;
+const s=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");c.className=s<=15?"low":"";
+if(!s){clearInterval(timer);api("timeup");app.insertAdjacentHTML("beforeend",`<div class="alarm"><h1 class="big bad">MISSION FAILED</h1><p>Time is up. The enemy traced your signal. -10 points.</p><button class="gold" onclick="stage${n}()">Retry mission</button><button onclick="map()">Return to map</button></div>`)}},250)};
+// berhenti jam bila stage siap, dan tunjuk skrin kejayaan
+bonus=function(e){clearInterval(timer);const n=+$("h2").textContent.match(/\d/)[0],sg=v=>(v>0?"+":"")+v;
+const sum=`<p>Time taken ${e.took}s. Time bonus: ${sg(e.bonus)}.<br>Stage ${n} points: <b>${sg(e.stage)}</b>. Total score: <b>${e.score}</b>.</p>`;
+if(!e.pass)return `<hr><h1 class="bad">MISSION FAILED</h1><p class="bad">${e.late?"Time ran out.":"Your answer was wrong."}</p>${sum}<button class="gold" onclick="stage${n}()">Retry mission</button>`;
+return `<hr><h2>MISSION ACCOMPLISHED!</h2><p style="color:var(--gold);font-size:30px">${"★".repeat(e.stars)}${"☆".repeat(3-e.stars)}</p>${sum}${n<5?`<button class="gold" onclick="map().then(()=>brief(${n+1}))">Next mission</button>`:""}`};
+
+// Stage 5: player sendiri jalankan setiap langkah
+let P5;
+stage5=async function(){P5=await api("s5_start");shell(5,"Decrypt & Verify",["Recover the DES key with RSA","Decrypt the message with DES","Compute MD5 again and compare","Decide: AUTHENTIC or TAMPERED"]);M.score=P5.score;score(M.score);startClock(P5.limit);
+work(`<p>Ciphertext: <code>${P5.cipher}</code><br>Encrypted key: <code>[${P5.key.join(", ")}]</code><br>n = ${P5.n}<br>Received digest: <code>${P5.digest}</code></p><div id="st"><p>Enter the private exponent d:</p><input type="text" id="d"> <button class="gold" onclick="s5rsa()">Decrypt DES</button></div><div id="res"></div>`)};
+const s5msg=t=>$("#res").innerHTML=`<p class="bad">${t}</p>`;
+async function s5rsa(){const r=await api("s5_rsa",{d:$("#d").value});if(r.error)return s5msg(r.error);
+if(r.locked){M=await api("map");return work(`<p class="bad">${r.message}</p>${bonus(r.end)}<button onclick="map()">Return to map</button>`)}
+if(!r.correct)return s5msg(`${r.message} ${r.left} attempt(s) left.`);
+$("#res").innerHTML="";$("#st").innerHTML=`<p>Recovered DES key: <code>${r.recovered}</code></p><p>Enter the DES key (hex):</p><input type="text" id="k"> <button class="gold" onclick="s5des()">Decrypt Ciphertext</button>`}
+async function s5des(){const r=await api("s5_des",{key:$("#k").value});if(r.error)return s5msg(r.error);
+$("#res").innerHTML="";$("#st").innerHTML=`<p>Message (${r.mode}): <code>${esc(r.msg)}</code></p><p>Received digest: <code>${r.digest}</code><br>Computed digest: <code>${r.computed}</code></p><h3>Is this message authentic?</h3><button class="gold" onclick="decide('AUTHENTIC')">AUTHENTIC</button><button onclick="decide('TAMPERED')">TAMPERED</button>`}
+decide=async function(a){const r=await api("s5_decide",{ans:a});window.F=r.final;
+work(`<p class="${r.correct?'ok':'bad'}">${r.correct?"Correct.":"Wrong call."} The message was ${r.truth}.</p>${bonus(r.end)}${r.end.pass?'<button onclick="finish(F)">See mission result</button>':'<button onclick="map()">Return to map</button>'}`)};
+board=async function(by){const r=await api("board",{by});app.innerHTML=bar("Leaderboard")+`<div class="center card"><button class="${by?'':'on'}" onclick="board()">Highest score</button><button class="${by?'on':''}" onclick="board('time')">Fastest agents</button>${r.rows.length?`<table><tr><th>Rank</th><th>Agent</th><th>Level</th><th>Score</th><th>Time (s)</th></tr>${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join("")}</table>`:"<p>No records yet. Finish a mission to get on the board.</p>"}</div>`};
+welcome();
+</script></body></html>
