@@ -1,6 +1,6 @@
 # Mission: Cipher Impossible
 
-Educational cryptography game using RSA, DES and MD5 (Python).
+Educational cryptography game using RSA, DES and MD5 (Python). CSC669 | CS2304C2
 
 ## How to Run
 1. Install Python 3.
